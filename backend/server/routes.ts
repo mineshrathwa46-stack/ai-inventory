@@ -33,7 +33,7 @@ apiRouter.post('/admin/login', (req: Request, res: Response) => {
   if (
     !configuredUsername ||
     !configuredPassword ||
-    (process.env.NODE_ENV === 'production' && configuredPassword.length < 12)
+    (process.env.NODE_ENV === 'production' && configuredPassword.length < 6)
   ) {
     return res.status(503).json({ error: 'Admin login is not securely configured.' });
   }
