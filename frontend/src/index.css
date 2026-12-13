@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@layer base {
+  html, body, #root {
+    min-height: 100%;
+    width: 100%;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: #0f172a;
+    background-color: #f8fafc;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html, body, #root {
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  /* =========================================================
+     INVOICE PRINT
+     ReceiptModal ab document.body mein .invoice-portal ke andar
+     render hota hai. Baaki sab display:none -> page 1 khali nahi.
+     (visibility:hidden jagah gherta hai, isliye use nahi kiya)
+     ========================================================= */
+  body.printing-invoice > *:not(.invoice-portal) {
+    display: none !important;
+  }
+
+  body.printing-invoice .invoice-portal {
+    display: block !important;
+    position: static !important;
+  }
+
+  body.printing-invoice .invoice-modal-shell {
+    position: static !important;
+    display: block !important;
+    inset: auto !important;
+    padding: 0 !important;
+    background: white !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-invoice .invoice-scroll {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body.printing-invoice .invoice-print {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  body.printing-invoice .no-print {
+    display: none !important;
+  }
+
+  body.printing-invoice .invoice-print .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  body.printing-invoice .invoice-print thead {
+    display: table-header-group;
+  }
+
+  body.printing-invoice .invoice-header,
+  body.printing-invoice .invoice-block,
+  body.printing-invoice .invoice-print tr,
+  body.printing-invoice .invoice-print footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-invoice .invoice-print,
+  body.printing-invoice .invoice-print * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* =========================================================
+     REPORT PRINT (pehle jaisa, koi change nahi)
+     ========================================================= */
+  body.printing-report * {
+    visibility: hidden !important;
+  }
+
+  body.printing-report .report-print,
+  body.printing-report .report-print * {
+    visibility: visible !important;
+  }
+
+  body.printing-report .report-print {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  body.printing-report .report-print thead {
+    display: table-header-group;
+  }
+
+  body.printing-report .report-print tr {
+    break-inside: avoid;
+  }
+}

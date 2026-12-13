@@ -1,0 +1,6 @@
+{
+  "name": "STOCKTINE - Inventory Management",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["INVENTORY_MANAGEMENT", "SALES_POS", "DEMAND_FORECAST"]
+}
+
