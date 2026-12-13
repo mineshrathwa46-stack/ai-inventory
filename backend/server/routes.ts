@@ -158,6 +158,19 @@ apiRouter.post('/admin/users/:id/ban', requireAdminAuth, async (req: Request, re
   }
 });
 
+apiRouter.delete('/admin/businesses/:id', requireAdminAuth, async (req: Request, res: Response) => {
+  try {
+    const deleted = await store.deleteBusiness(req.params.id);
+    if (!deleted) return res.status(404).json({ error: 'Business account not found.' });
+    res.json({ success: true });
+  } catch (error) {
+    const statusCode = error instanceof PersistenceError ? 500 : 404;
+    res.status(statusCode).json({
+      error: error instanceof Error ? error.message : 'Could not delete the business account.'
+    });
+  }
+});
+
 // AUTH & USERS
 apiRouter.post('/auth/login', async (req: Request, res: Response) => {
   const { email, password } = req.body;

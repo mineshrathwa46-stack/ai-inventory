@@ -1,5 +1,19 @@
 import React, { FormEvent, useEffect, useState } from 'react';
-import { Boxes, Building2, CircleDollarSign, LogOut, ShieldCheck, Users } from 'lucide-react';
+import {
+  Boxes,
+  Building2,
+  CircleDollarSign,
+  CreditCard,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Star,
+  Store,
+  Trash2,
+  Users,
+  X
+} from 'lucide-react';
 import { AdminActivationRequest, AdminOverview, AdminUser, api } from '../api.ts';
 import { AdminBillingPanel } from './AdminBillingPanel.tsx';
 import { PaymentSettings } from '../types/index.ts';
@@ -14,10 +28,14 @@ export const AdminPortal: React.FC = () => {
   const [password, setPassword] = useState('');
   const [banTarget, setBanTarget] = useState<AdminUser | null>(null);
   const [banReason, setBanReason] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<AdminOverview['businesses'][number] | null>(null);
+  const [deleteConfirmation, setDeleteConfirmation] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [savingBan, setSavingBan] = useState(false);
+  const [deletingBusiness, setDeletingBusiness] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const refreshDashboard = async () => {
     const [data, settings, requests] = await Promise.all([
@@ -112,6 +130,23 @@ export const AdminPortal: React.FC = () => {
     }
   };
 
+  const confirmDeleteBusiness = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!deleteTarget || deleteConfirmation !== 'DELETE') return;
+    setDeletingBusiness(true);
+    setErrorMessage('');
+    try {
+      await api.deleteAdminBusiness(deleteTarget.id);
+      setDeleteTarget(null);
+      setDeleteConfirmation('');
+      await refreshDashboard();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Could not delete the business account.');
+    } finally {
+      setDeletingBusiness(false);
+    }
+  };
+
   if (loading) {
     return (
       <main className="min-h-dvh bg-slate-950 grid place-items-center text-slate-300">
@@ -183,25 +218,81 @@ export const AdminPortal: React.FC = () => {
 
   return (
     <main className="min-h-dvh bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="font-black text-slate-900">STOCKTINE Admin</h1>
-              <p className="text-xs text-slate-500">Platform overview</p>
-            </div>
+      {mobileNavOpen && (
+        <button
+          type="button"
+          aria-label="Close admin navigation"
+          onClick={() => setMobileNavOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+        />
+      )}
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-200 lg:translate-x-0 lg:shadow-none ${
+        mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-5">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-white">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="font-black text-slate-900">STOCKTINE</h1>
+            <p className="text-xs font-semibold text-slate-500">Admin Portal</p>
           </div>
           <button
             type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            aria-label="Close admin navigation"
+            onClick={() => setMobileNavOpen(false)}
+            className="ml-auto rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
           >
-            <LogOut className="h-4 w-4" />
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <nav aria-label="Admin dashboard navigation" className="flex-1 space-y-2.5 px-3 py-6">
+          {[
+            { label: 'Overview', href: '#admin-overview', icon: LayoutDashboard },
+            { label: 'Stores', href: '#admin-stores', icon: Store },
+            { label: 'Premium users', href: '#admin-premium', icon: Star },
+            { label: 'User access', href: '#admin-users', icon: Users },
+            { label: 'Billing settings', href: '#admin-billing', icon: CreditCard }
+          ].map(({ label, href, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={() => setMobileNavOpen(false)}
+              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-600 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500"
+            >
+              <Icon className="h-5 w-5" />
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="border-t border-slate-100 p-3">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-600 transition-colors hover:bg-rose-50 hover:text-rose-700"
+          >
+            <LogOut className="h-5 w-5" />
             Sign out
           </button>
+        </div>
+      </aside>
+
+      <div className="lg:pl-64">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+        <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
+          <button
+            type="button"
+            aria-label="Open admin navigation"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen(true)}
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div>
+            <p className="text-sm font-black text-slate-900">Admin dashboard</p>
+            <p className="text-xs text-slate-500">Platform overview</p>
+          </div>
         </div>
       </header>
 
@@ -211,7 +302,7 @@ export const AdminPortal: React.FC = () => {
             {errorMessage}
           </p>
         )}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section id="admin-overview" className="scroll-mt-32 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {cards.map(({ label, value, icon: Icon }) => (
             <article key={label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
@@ -223,7 +314,7 @@ export const AdminPortal: React.FC = () => {
           ))}
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section id="admin-stores" className="mt-8 scroll-mt-32 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="font-black text-slate-900">Business accounts</h2>
             <p className="mt-1 text-xs text-slate-500">Account-level totals only; customer and transaction details are not shown.</p>
@@ -241,6 +332,7 @@ export const AdminPortal: React.FC = () => {
                     <th className="px-5 py-3 text-right font-bold">Products</th>
                     <th className="px-5 py-3 text-right font-bold">Sales</th>
                     <th className="px-5 py-3 text-right font-bold">Sales total</th>
+                    <th className="px-5 py-3 text-right font-bold">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -264,6 +356,19 @@ export const AdminPortal: React.FC = () => {
                       <td className="px-5 py-4 text-right tabular-nums font-semibold text-slate-900">
                         {business.currencySymbol}{formatNumber(business.salesTotal)}
                       </td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteTarget(business);
+                            setDeleteConfirmation('');
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete store
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -272,7 +377,7 @@ export const AdminPortal: React.FC = () => {
           )}
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section id="admin-premium" className="mt-8 scroll-mt-32 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="font-black text-slate-900">Premium users ({overview.premiumUsers.length})</h2>
             <p className="mt-1 text-xs text-slate-500">Business owners currently assigned a paid plan.</p>
@@ -299,7 +404,7 @@ export const AdminPortal: React.FC = () => {
           )}
         </section>
 
-        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section id="admin-users" className="mt-8 scroll-mt-32 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-5 py-4">
             <h2 className="font-black text-slate-900">User access management</h2>
             <p className="mt-1 text-xs text-slate-500">Banning an owner also suspends all staff accounts in that business.</p>
@@ -360,12 +465,14 @@ export const AdminPortal: React.FC = () => {
         </section>
 
         {paymentSettings && (
-          <AdminBillingPanel
-            settings={paymentSettings}
-            requests={activationRequests}
-            onSave={handleSavePaymentSettings}
-            onReview={handleReviewRequest}
-          />
+          <div id="admin-billing" className="scroll-mt-32">
+            <AdminBillingPanel
+              settings={paymentSettings}
+              requests={activationRequests}
+              onSave={handleSavePaymentSettings}
+              onReview={handleReviewRequest}
+            />
+          </div>
         )}
       </div>
 
@@ -401,6 +508,46 @@ export const AdminPortal: React.FC = () => {
           </form>
         </div>
       )}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-slate-950/60 p-4">
+          <form onSubmit={confirmDeleteBusiness} className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <h2 className="text-lg font-black text-slate-900">Delete {deleteTarget.storeName}?</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              This permanently removes the store, its owner and staff accounts, products, sales, and subscription data. This cannot be undone.
+            </p>
+            <label className="mt-5 block text-xs font-bold text-slate-700" htmlFor="delete-store-confirmation">
+              Type DELETE to confirm
+              <input
+                id="delete-store-confirmation"
+                required
+                value={deleteConfirmation}
+                onChange={(event) => setDeleteConfirmation(event.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal outline-none focus:border-rose-500"
+              />
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteConfirmation('');
+                }}
+                className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={deletingBusiness || deleteConfirmation !== 'DELETE'}
+                className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deletingBusiness ? 'Deleting...' : 'Delete store'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      </div>
     </main>
   );
 };

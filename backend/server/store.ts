@@ -351,6 +351,33 @@ class InventoryStore {
     }
   }
 
+  public async deleteBusiness(ownerId: string): Promise<boolean> {
+    const owner = this.users.find((user) => user.id === ownerId && user.role === 'owner' && !user.ownerId);
+    if (!owner) return false;
+
+    const previousUsers = this.users;
+    const previousActivationRequests = this.activationRequests;
+    const deletedStore = this.storesByUser[ownerId];
+    const deletedSubscription = this.subscriptionsByUser[ownerId];
+
+    this.users = this.users.filter((user) => user.id !== ownerId && user.ownerId !== ownerId);
+    delete this.storesByUser[ownerId];
+    delete this.subscriptionsByUser[ownerId];
+    this.activationRequests = this.activationRequests.filter((request) => request.ownerId !== ownerId);
+
+    try {
+      await this.persist();
+    } catch (error) {
+      this.users = previousUsers;
+      if (deletedStore) this.storesByUser[ownerId] = deletedStore;
+      if (deletedSubscription) this.subscriptionsByUser[ownerId] = deletedSubscription;
+      this.activationRequests = previousActivationRequests;
+      throw error;
+    }
+
+    return true;
+  }
+
   public getAdminOverview() {
     const owners = this.users
       .filter((user) => user.role === 'owner' && !user.ownerId)

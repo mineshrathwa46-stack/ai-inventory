@@ -141,6 +141,11 @@ export const api = {
     await readApiResponse<{ success: boolean }>(res, 'Failed to update user access');
   },
 
+  async deleteAdminBusiness(id: string): Promise<void> {
+    const res = await fetch(`${API_BASE}/admin/businesses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    await readApiResponse<{ success: boolean }>(res, 'Failed to delete business account');
+  },
+
   async adminLogout(): Promise<{ success: boolean }> {
     const res = await fetch(`${API_BASE}/admin/logout`, { method: 'POST' });
     return readApiResponse(res, 'Failed to log out of admin dashboard');
